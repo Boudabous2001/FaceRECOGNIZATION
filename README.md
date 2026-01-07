@@ -1,61 +1,147 @@
-# Easy Facial Recognition
+# 🛂 Système de Vérification d'Identité par Passeport
 
-Recognition by minimum norm between vectors (128D dlib descriptor)
-![Alt Text](readme.gif)
+Application de reconnaissance faciale et vérification d'identité basée sur la comparaison entre une photo de passeport et un selfie en direct.
 
+## 🌟 Fonctionnalités
 
-### Prerequisites
+- ✅ Extraction automatique des données MRZ du passeport
+- ✅ Reconnaissance faciale avec dlib et deep learning
+- ✅ Comparaison faciale avec score de similarité
+- ✅ Validation croisée des informations
+- ✅ Interface web moderne et intuitive
+- ✅ Capture selfie via webcam
 
-#### Install requirements
+## 🚀 Technologies utilisées
 
-Make sure to have the following libraries installed in your Python environment:
+- **Backend** : FastAPI, Python 3.11+
+- **Vision** : OpenCV, dlib, passporteye
+- **Frontend** : HTML5, CSS3, JavaScript vanilla
+- **Deep Learning** : dlib face recognition model
 
-- opencv
-- dlib
-- numpy
-- imutils
-- pillow
+## 📋 Prérequis
 
-#### Setup faces to recognize
+- Python 3.11 ou supérieur
+- Webcam (pour la capture selfie)
+- Windows/Linux/macOS
 
-Update the `known_faces` directory with images of people you want to detect and be sure to crop around the faces as the Zuckerberg example (if you don't, the program execution might raise an error).
+## 🔧 Installation
 
-Please only use .jpg or .png image format files in the `known_faces` folder.
+### 1. Cloner le repository
+```bash
+git clone https://github.com/Boudabous2001/FaceRECOGNIZATION.git
+cd FaceRECOGNIZATION
+```
 
-For instance, you may have the following files:
+### 2. Créer un environnement virtuel
+```bash
+python -m venv .venv
+```
+
+**Windows :**
+```bash
+.venv\Scripts\activate
+```
+
+**Linux/Mac :**
+```bash
+source .venv/bin/activate
+```
+
+### 3. Installer les dépendances
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Télécharger les modèles dlib
+
+Créez un dossier `pretrained_model/` et téléchargez :
+
+- [shape_predictor_68_face_landmarks.dat](http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2)
+- [dlib_face_recognition_resnet_model_v1.dat](http://dlib.net/files/dlib_face_recognition_resnet_model_v1.dat.bz2)
+
+Décompressez les fichiers .bz2 et placez les .dat dans `pretrained_model/`
+
+## 🎮 Utilisation
+
+### Lancer le serveur
+
+```bash
+uvicorn main:app --reload
+```
+
+L'application sera accessible sur : `http://127.0.0.1:8000`
+
+### Workflow de vérification
+
+1. **Remplir le formulaire** avec les informations personnelles
+2. **Upload la photo du passeport** (format image)
+3. **Prendre un selfie** via la webcam
+4. **Cliquer sur "Vérifier l'Identité"**
+5. **Vérifier et corriger** les données extraites si nécessaire
+6. **Finaliser** pour obtenir le score final
+
+## 📊 Métriques
+
+- **Similarité faciale** : Score de 0 à 100%
+- **Distance euclidienne** : Mesure de la différence entre les encodages faciaux
+- **Seuil de correspondance** : 60% (configurable)
+
+## 🏗️ Structure du projet
 
 ```
-/known_faces/Zuckerberg.png
-/known_faces/YourPicture.jpg
+FaceRECOGNIZATION/
+├── main.py                 # Backend FastAPI
+├── templates/
+│   └── index.html         # Frontend interface
+├── pretrained_model/      # Modèles dlib (à télécharger)
+├── debug_crops/           # Images de debug (auto-généré)
+├── requirements.txt       # Dépendances Python
+├── .gitignore
+└── README.md
 ```
 
-Note that the recognition name displayed is taken from the file name (without extension) it matches in the `known_faces` folder.
+## 🔒 Sécurité
 
-#### Camera
+- Les images ne sont pas stockées de manière permanente
+- Traitement en mémoire uniquement
+- Pas de base de données (pour la démo)
 
-You need a camera connected to your PC since the program will stream the image of camera on your screen and will recognize the face displayed should the face be part of the `known_faces` folder.
+## 🐛 Dépannage
 
-## Run
+### Erreur "Modèles non disponibles"
+Assurez-vous d'avoir téléchargé et placé les modèles dlib dans `pretrained_model/`
 
-```
-easy_facial_recognition.py --i known_faces
-```
-## Youtube Video explanation (French only)
-Click on the image below:
+### Erreur webcam
+Vérifiez les permissions de la caméra dans votre navigateur
 
-[![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/54WmrwVWu1w/0.jpg)](https://www.youtube.com/watch?v=54WmrwVWu1w)
+### Erreur de détection de visage
+- Utilisez une photo de passeport de bonne qualité
+- Évitez les reflets et ombres
+- Assurez-vous que le visage est bien visible
 
-## Authors
+## 📝 TODO / Améliorations futures
 
-* **Anis Ayari** - *Lead Data Scientist* 
+- [ ] Base de données pour stockage sécurisé
+- [ ] API REST complète
+- [ ] Support multi-langues
+- [ ] Export PDF des résultats
+- [ ] Dashboard administrateur
+- [ ] Authentification utilisateur
+- [ ] Support de multiple types de documents
 
-## License
+## 👨‍💻 Auteur
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+**Elyes Boudabous**
+- GitHub: [@Boudabous2001](https://github.com/Boudabous2001)
 
-## Windows environment Notes
+## 📄 Licence
 
-On Windows, you may have to additionnally install:
-- opencv-python
-- CMake
-- Visual Studio and the extension for C++ so that `dlib` installation completes successfully
+MIT License - voir le fichier LICENSE pour plus de détails
+
+## 🤝 Contribution
+
+Les contributions sont les bienvenues ! N'hésitez pas à ouvrir une issue ou un pull request.
+
+---
+
+⭐ Si ce projet vous aide, n'hésitez pas à lui donner une étoile !

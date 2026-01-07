@@ -1,1 +1,37 @@
-.idea 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment - IMPORTANT!
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs et debug
+*.log
+debug_crops/
+tmp_passport_for_mrz.jpg
+
+# Certificats SSL
+*.pem
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fichiers temporaires
+ngrok.exe
+*.whl
+
+# Ne pas commit les modèles dlib (trop gros)
+pretrained_model/*.dat

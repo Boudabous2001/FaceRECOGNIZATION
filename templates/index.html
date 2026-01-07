@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification Identité Wassalli</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --success: #059669;
+            --danger: #dc2626;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0f9ff 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            border-top: 5px solid var(--primary);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 20px 30px;
+            color: white;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .upload-box {
+            border: 2px dashed #e5e7eb;
+            border-radius: 14px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-box:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .upload-text {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 180px;
+            margin-top: 15px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 3px solid var(--primary-light);
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: brightness(0.85);
+        }
+
+        #selfieVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            filter: brightness(0.9) contrast(1.1);
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .camera-instruction {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: center;
+            max-width: 85%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .debug-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #0f0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            z-index: 20;
+            line-height: 1.4;
+            display: none;
+        }
+
+        .debug-info.active {
+            display: block;
+        }
+
+        .verify-btn,
+        .camera-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .verify-btn:hover:not(:disabled),
+        .camera-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 64, 175, 0.3);
+        }
+
+        .verify-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid var(--primary-light);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 14px;
+            background: #f9fafb;
+            border-left: 6px solid var(--primary-light);
+        }
+
+        .result.success {
+            border-left-color: var(--success);
+            background: #ecfdf5;
+        }
+
+        .result.failure {
+            border-left-color: var(--danger);
+            background: #fee2e2;
+        }
+
+        .result h3 {
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .similarity-score {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .score-excellent {
+            background: linear-gradient(135deg, var(--success), #10b981);
+            color: white;
+        }
+
+        .score-good {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            color: white;
+        }
+
+        .score-poor {
+            background: linear-gradient(135deg, var(--danger), #ef4444);
+            color: white;
+        }
+
+        .result label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .result label input,
+        .result label select {
+            margin-left: 10px;
+            flex: 1;
+        }
+
+        .zoom-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 360px;
+            border: 4px solid rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.75), inset 0 0 30px rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .zoom-frame::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: calc(100% - 20px);
+            height: calc(100% - 20px);
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+        }
+
+        .zoom-frame.quality-low {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.75), inset 0 0 30px rgba(220, 38, 38, 0.3), 0 0 40px rgba(220, 38, 38, 0.4);
+        }
+
+        .zoom-frame.quality-high {
+            border-color: #059669;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(5, 150, 105, 0.3), 0 0 40px rgba(5, 150, 105, 0.6);
+            animation: pulse-green 1.5s infinite;
+        }
+
+        @keyframes pulse-green {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(5, 150, 105, 0.3), 0 0 40px rgba(5, 150, 105, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(5, 150, 105, 0.5), 0 0 60px rgba(5, 150, 105, 0.9);
+            }
+        }
+
+        .auto-capture-countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 30px rgba(5, 150, 105, 0.8);
+            z-index: 20;
+            animation: countdown-pulse 1s ease-in-out;
+        }
+
+        @keyframes countdown-pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.9;
+            }
+        }
+
+        .capture-flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        .capture-flash.active {
+            animation: flash 0.3s ease-out;
+        }
+
+        @keyframes flash {
+            0% {
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            .grid-2,
+            .upload-section {
+                grid-template-columns: 1fr;
+            }
+
+            .camera-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="font-size: 3rem; margin-bottom: 15px;">🛂</div>
+            <h1>Système de Vérification Wassalli</h1>
+            <p>Vérification d'identité sécurisée</p>
+        </div>
+
+        <div class="card">
+            <form id="verificationForm">
+                <div id="step1">
+                    <div class="card-header">
+                        <h2>Étape 1 - Informations</h2>
+                    </div>
+                    <div class="main-content">
+                        <div class="form-group">
+                            <label for="fullName">Nom complet</label>
+                            <input type="text" id="fullName" placeholder="Ex: Jean DUPONT" required>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="dob">Date de naissance</label>
+                                <input type="date" id="dob" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="gender">Sexe</label>
+                                <select id="gender" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="H">Homme</option>
+                                    <option value="F">Femme</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="passportNumber">Numéro de passeport</label>
+                            <input type="text" id="passportNumber" placeholder="Ex: 21AB12345" required>
+                        </div>
+                        <button type="button" id="toStep2Btn" class="verify-btn">Continuer</button>
+                    </div>
+                </div>
+
+                <div id="step2" style="display:none;">
+                    <div class="card-header">
+                        <h2>Étape 2 - Documents</h2>
+                    </div>
+                    <div class="main-content">
+                        <div class="upload-section">
+                            <div class="upload-box" id="passportUpload">
+                                <span class="upload-icon">📄</span>
+                                <div class="upload-text">Photo du Passeport</div>
+
+                                <!-- GUIDE PHOTO -->
+                                <div style="
+                                    margin-top: 15px;
+                                    padding: 15px;
+                                    background: #fff7ed;
+                                    border-radius: 10px;
+                                    text-align: left;
+                                    font-size: 0.85rem;
+                                    line-height: 1.6;
+                                    border: 2px solid #f59e0b;
+                                ">
+                                    <div style="font-weight: 700; color: #d97706; margin-bottom: 8px;">
+                                        📸 Photo de QUALITÉ requise
+                                    </div>
+                                    <div style="color: #92400e;">
+                                        ✅ Photo DIRECTE du passeport<br>
+                                        ✅ Bien éclairé et net<br>
+                                        ✅ Passeport à plat<br>
+                                        ❌ PAS de photo d'écran !
+                                    </div>
+                                </div>
+
+                                <input type="file" id="passportFile" accept="image/*" required>
+                                <img id="passportPreview" class="preview-image" style="display:none;">
+                            </div>
+
+                            <div class="upload-box" id="selfieUpload">
+                                <span class="upload-icon">📷</span>
+                                <div class="upload-text">Selfie en Direct</div>
+
+                                <div class="camera-container" id="cameraContainer" style="display:none;">
+                                    <video id="selfieVideo" autoplay playsinline></video>
+                                    <div class="capture-flash" id="captureFlash"></div>
+
+                                    <div class="camera-overlay">
+                                        <div class="debug-info active" id="debugInfo">
+                                            Chargement...
+                                        </div>
+                                        <div class="zoom-frame" id="zoomFrame"></div>
+                                        <div class="auto-capture-countdown" id="countdown" style="display:none;"></div>
+                                        <div class="camera-instruction" id="cameraInstruction">Initialisation...</div>
+                                    </div>
+                                </div>
+
+                                <canvas id="selfieCanvas" style="display:none;"></canvas>
+                                <canvas id="detectionCanvas" style="display:none;"></canvas>
+
+                                <button type="button" id="startCameraBtn" class="camera-btn">Démarrer la
+                                    capture</button>
+
+                                <input type="file" id="selfieFile" accept="image/*" style="display:none;">
+                                <img id="selfiePreview" class="preview-image" style="display:none;">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="verify-btn" id="verifyBtn" disabled>Vérifier l'Identité</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="loading" id="loadingDiv">
+                <div class="spinner"></div>
+                <p>Analyse en cours...</p>
+            </div>
+
+            <div class="main-content">
+                <div class="result" id="resultDiv"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('✅ Script chargé');
+
+        class FastCameraSystem {
+            constructor() {
+                this.video = document.getElementById('selfieVideo');
+                this.canvas = document.getElementById('detectionCanvas');
+                this.outputCanvas = document.getElementById('selfieCanvas');
+                this.stream = null;
+                this.detectionInterval = null;
+                this.captureTimeout = null;
+                this.countdownInterval = null;
+
+                this.config = {
+                    minFaceSize: 0.35,
+                    maxFaceSize: 0.70,
+                    optimalFaceSize: 0.50,
+                    centerTolerance: 0.20,
+                    stableFramesRequired: 3,
+                    qualityThresholdNormal: 0.45,
+                    qualityThresholdDuringCountdown: 0.48,
+                    autoCapture: true,
+                    captureCountdown: 2
+                };
+
+                this.state = {
+                    faceDetected: false, quality: 0, stableFrames: 0,
+                    readyForCapture: false, faceSize: 0
+                };
+
+                this.lastFace = null;
+                this.lastQuality = null;
+
+                this.elements = {
+                    zoomFrame: document.getElementById('zoomFrame'),
+                    instruction: document.getElementById('cameraInstruction'),
+                    countdown: document.getElementById('countdown'),
+                    flash: document.getElementById('captureFlash'),
+                    debugInfo: document.getElementById('debugInfo')
+                };
+            }
+
+            async start() {
+                try {
+                    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+                    this.stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
+                    });
+                    this.video.srcObject = this.stream;
+                    await this.video.play();
+                    document.getElementById('cameraContainer').style.display = 'block';
+                    document.getElementById('startCameraBtn').style.display = 'none';
+                    setTimeout(() => this.startDetection(), 300);
+                    return true;
+                } catch (error) {
+                    alert("Erreur caméra: " + error.message);
+                    return false;
+                }
+            }
+
+            startDetection() {
+                if (this.detectionInterval) clearInterval(this.detectionInterval);
+                this.detectionInterval = setInterval(() => {
+                    if (this.video.readyState === this.video.HAVE_ENOUGH_DATA) {
+                        this.detectAndAnalyze();
+                    }
+                }, 150);
+            }
+
+            detectAndAnalyze() {
+                const ctx = this.canvas.getContext('2d');
+                this.canvas.width = this.video.videoWidth;
+                this.canvas.height = this.video.videoHeight;
+                ctx.drawImage(this.video, 0, 0);
+
+                const face = this.detectFaceEasy(ctx);
+
+                if (!face) {
+                    if (this.elements.debugInfo) {
+                        this.elements.debugInfo.innerHTML = 'Aucun visage\nVérifiez position';
+                    }
+                    console.log('✗ Pas de visage');
+
+                    // CRITIQUE : Si chrono en cours et pas de visage = ANNULER IMMÉDIATEMENT
+                    if (this.captureTimeout) {
+                        console.log('❌ CHRONO ANNULÉ - Pas de visage');
+
+                        // STOPPER L'INTERVAL IMMÉDIATEMENT
+                        if (this.countdownInterval) {
+                            clearInterval(this.countdownInterval);
+                            this.countdownInterval = null;
+                        }
+
+                        this.cancelCountdown();
+                    }
+
+                    this.lastFace = null;
+                    this.updateState({ faceDetected: false, quality: 0, stableFrames: 0, readyForCapture: false });
+                    this.updateUI();
+                    return;
+                }
+
+                this.lastFace = face;
+                const quality = this.analyzeQualityEasy(face);
+                this.lastQuality = quality;
+
+                console.log(`✓ Visage - Sym:${(face.symmetryH * 100).toFixed(0)}% Taille:${(quality.sizeRatio * 100).toFixed(0)}% Qualité:${(quality.overall * 100).toFixed(0)}%`);
+
+                if (this.elements.debugInfo) {
+                    this.elements.debugInfo.innerHTML = `
+                        Sym H: ${(face.symmetryH * 100).toFixed(0)}% (>60%)
+                        Sym V: ${(face.symmetryV * 100).toFixed(0)}% (>52%)
+                        Peau: ${(face.skinPercent * 100).toFixed(0)}% (>9%)
+                        Sombre: ${(face.darkPercent * 100).toFixed(0)}% (>7%)
+                        Taille: ${(quality.sizeRatio * 100).toFixed(0)}% (35-70%)
+                        Qualité: ${(quality.overall * 100).toFixed(0)}% (>45%)
+                    `.trim().replace(/\n\s+/g, '\n');
+                }
+
+                const threshold = this.captureTimeout
+                    ? this.config.qualityThresholdDuringCountdown
+                    : this.config.qualityThresholdNormal;
+
+                const isGood = quality.overall > threshold;
+                const newStableFrames = isGood ? this.state.stableFrames + 1 : 0;
+
+                this.updateState({
+                    faceDetected: true,
+                    quality: quality.overall,
+                    stableFrames: newStableFrames,
+                    readyForCapture: newStableFrames >= this.config.stableFramesRequired
+                });
+
+                this.updateUI();
+
+                // CRITIQUE : Si chrono en cours et qualité baisse = ANNULER IMMÉDIATEMENT
+                if (this.captureTimeout && !isGood) {
+                    console.log('❌ CHRONO ANNULÉ - Bouger détecté (qualité perdue)');
+
+                    // STOPPER L'INTERVAL IMMÉDIATEMENT
+                    if (this.countdownInterval) {
+                        clearInterval(this.countdownInterval);
+                        this.countdownInterval = null;
+                    }
+
+                    this.cancelCountdown();
+                    return; // SORTIR IMMÉDIATEMENT
+                }
+
+                if (this.config.autoCapture && this.state.readyForCapture && !this.captureTimeout) {
+                    console.log('⚡ DÉMARRAGE CHRONO');
+                    this.startCountdown();
+                }
+            }
+
+            detectFaceEasy(ctx) {
+                const w = this.canvas.width, h = this.canvas.height;
+                const centerX = w / 2, centerY = h / 2;
+                const radius = Math.min(w, h) * 0.35;
+
+                const imageData = ctx.getImageData(centerX - radius, centerY - radius, radius * 2, radius * 2);
+                const pixels = imageData.data;
+                let brightness = 0, skin = 0, darkPixels = 0;
+
+                const size = radius * 2;
+                const halfWidth = size / 2;
+                const halfHeight = size / 2;
+                let skinLeft = 0, skinRight = 0, skinTop = 0, skinBottom = 0;
+                let darkTop = 0, darkMiddle = 0;
+
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                    const gray = (r + g + b) / 3;
+                    brightness += gray;
+
+                    const pixelIndex = i / 4;
+                    const x = pixelIndex % size;
+                    const y = Math.floor(pixelIndex / size);
+
+                    // Détection peau STRICTE mais RÉALISTE
+                    const isSkin = r > 90 && g > 35 && b > 15 &&
+                        r > g && r > b && r < 230;
+
+                    if (isSkin) {
+                        skin++;
+
+                        // Symétrie gauche/droite
+                        if (x < halfWidth) skinLeft++;
+                        else skinRight++;
+
+                        // Symétrie haut/bas
+                        if (y < halfHeight) skinTop++;
+                        else skinBottom++;
+                    }
+
+                    // Pixels sombres (cheveux, yeux, sourcils)
+                    if (gray < 65) {
+                        darkPixels++;
+
+                        // Cheveux en HAUT (visage)
+                        if (y < size * 0.35) darkTop++;
+
+                        // Yeux au MILIEU (visage)
+                        if (y > size * 0.3 && y < size * 0.6) darkMiddle++;
+                    }
+                }
+
+                const count = pixels.length / 4;
+                brightness /= count;
+                const skinPercent = skin / count;
+                const darkPercent = darkPixels / count;
+
+                // Symétrie horizontale (gauche/droite)
+                const totalSkin = skinLeft + skinRight;
+                const symmetryH = totalSkin > 0 ? Math.min(skinLeft, skinRight) / Math.max(skinLeft, skinRight) : 0;
+
+                // Symétrie verticale (haut/bas)
+                const totalSkinV = skinTop + skinBottom;
+                const symmetryV = totalSkinV > 0 ? Math.min(skinTop, skinBottom) / Math.max(skinTop, skinBottom) : 0;
+
+                // Ratio cheveux/yeux (visage a cheveux EN HAUT + yeux AU MILIEU)
+                const hasHairOnTop = darkTop > darkPixels * 0.25;
+                const hasEyesInMiddle = darkMiddle > darkPixels * 0.15;
+
+                // CRITÈRES STRICTS - Main échoue sur PLUSIEURS points :
+                // 1. Lumière correcte
+                // 2. Peau > 9% ET Sombre > 7% (main a peau MAIS PAS de sombre)
+                // 3. SYMÉTRIE HORIZONTALE > 60% (main = 30-50%)
+                // 4. SYMÉTRIE VERTICALE > 52%
+                // 5. Au moins UNE structure visage (cheveux OU yeux)
+
+                const passesBasicChecks =
+                    brightness > 35 && brightness < 235 &&
+                    skinPercent > 0.09 &&
+                    darkPercent > 0.07 &&      // Main = 1-3% sombre ❌
+                    symmetryH > 0.60 &&        // Main = 30-45% symH ❌
+                    symmetryV > 0.52;
+
+                const passesStructure = hasHairOnTop || hasEyesInMiddle;
+
+                if (passesBasicChecks && passesStructure) {
+                    // LOG pour debug
+                    console.log(`✓ Visage détecté - H:${(symmetryH * 100).toFixed(0)}% V:${(symmetryV * 100).toFixed(0)}% Peau:${(skinPercent * 100).toFixed(0)}% Sombre:${(darkPercent * 100).toFixed(0)}% Cheveux:${hasHairOnTop} Yeux:${hasEyesInMiddle}`);
+
+                    return {
+                        x: centerX, y: centerY,
+                        width: radius * 2, height: radius * 2,
+                        brightness, skinPercent, darkPercent, symmetryH, symmetryV
+                    };
+                }
+
+                // LOG pourquoi rejeté avec détails
+                if (skinPercent <= 0.09) console.log(`✗ Rejeté - Peau insuffisante: ${(skinPercent * 100).toFixed(0)}% (besoin >9%)`);
+                if (darkPercent <= 0.07) console.log(`✗ Rejeté - Pas assez sombre: ${(darkPercent * 100).toFixed(0)}% (besoin >7%) - Pas de cheveux/yeux`);
+                if (symmetryH <= 0.60) console.log(`✗ Rejeté - Symétrie H faible: ${(symmetryH * 100).toFixed(0)}% (besoin >60%)`);
+                if (symmetryV <= 0.52) console.log(`✗ Rejeté - Symétrie V faible: ${(symmetryV * 100).toFixed(0)}% (besoin >52%)`);
+                if (!passesStructure) console.log(`✗ Rejeté - Pas de structure visage (cheveux:${hasHairOnTop} yeux:${hasEyesInMiddle})`);
+
+                return null;
+            }
+
+            analyzeQualityEasy(face) {
+                const w = this.canvas.width, h = this.canvas.height;
+                const area = face.width * face.height;
+                const sizeRatio = area / (w * h);
+
+                let sizeScore = 0;
+                let sizeMessage = "";
+
+                if (sizeRatio < this.config.minFaceSize) {
+                    sizeScore = 0;
+                    sizeMessage = "trop_loin";
+                } else if (sizeRatio > this.config.maxFaceSize) {
+                    sizeScore = 0;
+                    sizeMessage = "trop_proche";
+                } else {
+                    const diff = Math.abs(sizeRatio - this.config.optimalFaceSize);
+                    sizeScore = Math.max(0, 1 - diff / this.config.optimalFaceSize);
+                    sizeMessage = "ok";
+                }
+
+                const distX = Math.abs(face.x - w / 2) / w;
+                const distY = Math.abs(face.y - h / 2) / h;
+                const centerScore = Math.max(0, 1 - (distX + distY));
+
+                const brightDiff = Math.abs(face.brightness - 120) / 120;
+                const brightnessScore = Math.max(0, 1 - brightDiff);
+
+                const skinScore = Math.min(1, face.skinPercent * 10);
+                const darkScore = Math.min(1, face.darkPercent * 15);
+
+                const overall = sizeScore * 0.40 + centerScore * 0.25 + brightnessScore * 0.15 + skinScore * 0.10 + darkScore * 0.10;
+
+                return { overall, sizeRatio, sizeMessage };
+            }
+
+            updateState(updates) {
+                Object.assign(this.state, updates);
+            }
+
+            updateUI() {
+                const { faceDetected, quality, stableFrames } = this.state;
+
+                if (!faceDetected) {
+                    this.elements.zoomFrame.className = 'zoom-frame quality-low';
+                    this.elements.instruction.textContent = "Montrez votre visage";
+                } else if (quality < this.config.qualityThresholdNormal) {
+                    this.elements.zoomFrame.className = 'zoom-frame quality-low';
+
+                    if (this.lastFace && this.lastQuality) {
+                        if (this.lastQuality.sizeMessage === "trop_loin") {
+                            this.elements.instruction.textContent = "Approchez-vous";
+                        } else if (this.lastQuality.sizeMessage === "trop_proche") {
+                            this.elements.instruction.textContent = "Reculez un peu";
+                        } else {
+                            this.elements.instruction.textContent = "Centrez votre visage";
+                        }
+                    } else {
+                        this.elements.instruction.textContent = "Ajustez votre position";
+                    }
+                } else {
+                    this.elements.zoomFrame.className = 'zoom-frame quality-high';
+                    if (stableFrames >= this.config.stableFramesRequired) {
+                        this.elements.instruction.textContent = "Parfait";
+                    } else {
+                        this.elements.instruction.textContent = "Ne bougez pas...";
+                    }
+                }
+            }
+
+            startCountdown() {
+                console.log('🎬 DÉMARRAGE CHRONO');
+                this.captureTimeout = true;
+                let count = this.config.captureCountdown;
+                this.elements.countdown.style.display = 'block';
+                this.elements.countdown.textContent = count;
+
+                this.countdownInterval = setInterval(() => {
+                    count--;
+                    console.log(`⏱️ Chrono: ${count}`);
+
+                    if (count > 0) {
+                        this.elements.countdown.textContent = count;
+                    } else {
+                        console.log('📸 FIN CHRONO - Vérification finale...');
+                        clearInterval(this.countdownInterval);
+                        this.countdownInterval = null;
+                        this.elements.countdown.style.display = 'none';
+
+                        // VÉRIFICATION FINALE avant capture
+                        if (this.state.faceDetected && this.state.quality > this.config.qualityThresholdNormal) {
+                            console.log('✅ Visage OK - CAPTURE');
+                            this.capture();
+                        } else {
+                            console.log('❌ Visage perdu - PAS DE CAPTURE');
+                            this.captureTimeout = false;
+                            this.updateState({ stableFrames: 0, readyForCapture: false });
+                        }
+                    }
+                }, 1000);
+            }
+
+            cancelCountdown() {
+                console.log('🛑 ANNULATION COMPLÈTE DU CHRONO');
+
+                // Arrêter le countdown
+                if (this.countdownInterval) {
+                    clearInterval(this.countdownInterval);
+                    this.countdownInterval = null;
+                }
+
+                // Cacher le countdown
+                this.elements.countdown.style.display = 'none';
+                this.elements.countdown.textContent = '';
+
+                // Réinitialiser l'état
+                this.captureTimeout = false;
+                this.updateState({ stableFrames: 0, readyForCapture: false });
+
+                // Forcer mise à jour UI
+                this.updateUI();
+            }
+
+            capture() {
+                // PROTECTION ULTIME : Vérifier une dernière fois
+                if (!this.state.faceDetected) {
+                    console.log('🚫 CAPTURE ANNULÉE - Pas de visage détecté');
+                    this.captureTimeout = false;
+                    return;
+                }
+
+                if (this.state.quality < this.config.qualityThresholdNormal) {
+                    console.log('🚫 CAPTURE ANNULÉE - Qualité insuffisante');
+                    this.captureTimeout = false;
+                    return;
+                }
+
+                console.log('📸 CAPTURE EN COURS...');
+
+                this.elements.flash.classList.add('active');
+                setTimeout(() => this.elements.flash.classList.remove('active'), 300);
+
+                const ctx = this.outputCanvas.getContext('2d');
+                this.outputCanvas.width = 800;
+                this.outputCanvas.height = 800;
+                ctx.translate(800, 0);
+                ctx.scale(-1, 1);
+
+                const videoW = this.video.videoWidth, videoH = this.video.videoHeight;
+                const size = Math.min(videoW, videoH) * 0.6;
+                const x = (videoW - size) / 2, y = (videoH - size) / 2;
+
+                ctx.drawImage(this.video, x, y, size, size, 0, 0, 800, 800);
+
+                this.outputCanvas.toBlob(blob => {
+                    const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    document.getElementById('selfieFile').files = dt.files;
+                    document.getElementById('selfiePreview').src = URL.createObjectURL(blob);
+                    document.getElementById('selfiePreview').style.display = 'block';
+                    this.stop();
+                    checkFormValid();
+                    console.log('✅ PHOTO CAPTURÉE ET SAUVEGARDÉE');
+                }, 'image/jpeg', 0.92);
+            }
+
+            stop() {
+                console.log('🛑 ARRÊT CAMÉRA');
+                if (this.detectionInterval) clearInterval(this.detectionInterval);
+                if (this.countdownInterval) clearInterval(this.countdownInterval);
+                if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+
+                // Réinitialiser l'état
+                this.captureTimeout = false;
+                this.state = {
+                    faceDetected: false, quality: 0, stableFrames: 0,
+                    readyForCapture: false, faceSize: 0
+                };
+                this.lastFace = null;
+                this.lastQuality = null;
+
+                document.getElementById('cameraContainer').style.display = 'none';
+                document.getElementById('startCameraBtn').style.display = 'inline-block';
+            }
+        }
+
+        const cameraSystem = new FastCameraSystem();
+
+        document.getElementById('startCameraBtn').addEventListener('click', () => { cameraSystem.start(); });
+
+        document.getElementById('toStep2Btn').addEventListener('click', () => {
+            const fullName = document.getElementById('fullName').value;
+            const dob = document.getElementById('dob').value;
+            const passportNumber = document.getElementById('passportNumber').value;
+            const gender = document.getElementById('gender').value;
+
+            if (!fullName || !dob || !passportNumber || !gender) {
+                alert("Veuillez remplir tous les champs !");
+                return;
+            }
+            document.getElementById('step1').style.display = "none";
+            document.getElementById('step2').style.display = "block";
+        });
+
+        const passportUpload = document.getElementById('passportUpload');
+        const passportFile = document.getElementById('passportFile');
+        const passportPreview = document.getElementById('passportPreview');
+        passportUpload.addEventListener('click', () => passportFile.click());
+        passportFile.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    passportPreview.src = ev.target.result;
+                    passportPreview.style.display = 'block';
+                    checkFormValid();
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        const verifyBtn = document.getElementById('verifyBtn');
+        function checkFormValid() {
+            verifyBtn.disabled = !(passportFile.files.length > 0 && document.getElementById('selfieFile').files.length > 0);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        document.getElementById('verificationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('passport_image', passportFile.files[0]);
+            formData.append('selfie_image', document.getElementById('selfieFile').files[0]);
+
+            document.getElementById('loadingDiv').style.display = 'block';
+            document.getElementById('resultDiv').style.display = 'none';
+            verifyBtn.disabled = true;
+
+            try {
+                const response = await fetch('/verify', { method: 'POST', body: formData });
+                const result = await response.json();
+                displayResult(result);
+            } catch (err) {
+                displayError("Erreur serveur: " + err.message);
+            } finally {
+                document.getElementById('loadingDiv').style.display = 'none';
+                verifyBtn.disabled = false;
+            }
+        });
+
+        function displayResult(data) {
+            const overall = data.overall_verification;
+            const passportInfo = data.passport_info.data || {};
+            const faceComparison = data.face_comparison || {};
+
+            // LOG COMPLET dans console pour ADMIN
+            console.log('📊 RÉSULTAT VÉRIFICATION COMPLET:');
+            console.log('Overall:', overall);
+            console.log('Passport Info:', passportInfo);
+            console.log('Face Comparison:', faceComparison);
+
+            const similarity = faceComparison.similarity_percentage || faceComparison.similarity || overall.confidence || 0;
+
+            console.log(`📈 Score similarité: ${similarity.toFixed(1)}%`);
+
+            // DÉTERMINER SUCCÈS/ÉCHEC (seuil 66.3%)
+            const isSuccess = similarity >= 66.3;
+
+            if (isSuccess) {
+                // ✅ SUCCÈS - Popup verte SANS SCORE
+                showSuccessPopup();
+            } else {
+                // ❌ ÉCHEC - Popup rouge SANS SCORE
+                showErrorPopup();
+            }
+        }
+
+        function showSuccessPopup() {
+            const popup = document.createElement('div');
+            popup.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                animation: fadeIn 0.3s;
+            `;
+
+            popup.innerHTML = `
+                <div style="
+                    background: white;
+                    border-radius: 20px;
+                    padding: 50px;
+                    text-align: center;
+                    max-width: 500px;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                ">
+                    <div style="
+                        width: 120px;
+                        height: 120px;
+                        background: linear-gradient(135deg, #10b981, #059669);
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0 auto 30px;
+                        animation: scaleIn 0.5s;
+                    ">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    
+                    <h2 style="
+                        font-size: 2rem;
+                        color: #059669;
+                        margin-bottom: 15px;
+                        font-weight: 800;
+                    ">Identité Vérifiée !</h2>
+                    
+                    <p style="
+                        font-size: 1.1rem;
+                        color: #6b7280;
+                        margin-bottom: 30px;
+                    ">Votre identité a été confirmée avec succès.</p>
+                    
+                    <button onclick="location.reload()" style="
+                        background: linear-gradient(135deg, #10b981, #059669);
+                        color: white;
+                        border: none;
+                        padding: 14px 40px;
+                        border-radius: 10px;
+                        font-size: 1.1rem;
+                        font-weight: 700;
+                        cursor: pointer;
+                        transition: transform 0.2s;
+                    " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                        Terminer
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+        }
+
+        function showErrorPopup() {
+            const popup = document.createElement('div');
+            popup.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                animation: fadeIn 0.3s;
+            `;
+
+            popup.innerHTML = `
+                <div style="
+                    background: white;
+                    border-radius: 20px;
+                    padding: 50px;
+                    text-align: center;
+                    max-width: 500px;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                ">
+                    <div style="
+                        width: 120px;
+                        height: 120px;
+                        background: linear-gradient(135deg, #ef4444, #dc2626);
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0 auto 30px;
+                        animation: scaleIn 0.5s;
+                    ">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </div>
+                    
+                    <h2 style="
+                        font-size: 2rem;
+                        color: #dc2626;
+                        margin-bottom: 15px;
+                        font-weight: 800;
+                    ">Vérification Échouée</h2>
+                    
+                    <p style="
+                        font-size: 1.1rem;
+                        color: #6b7280;
+                        margin-bottom: 30px;
+                    ">Impossible de vérifier votre identité.</p>
+                    
+                    <button onclick="location.reload()" style="
+                        background: linear-gradient(135deg, #ef4444, #dc2626);
+                        color: white;
+                        border: none;
+                        padding: 14px 40px;
+                        border-radius: 10px;
+                        font-size: 1.1rem;
+                        font-weight: 700;
+                        cursor: pointer;
+                        transition: transform 0.2s;
+                    " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                        Réessayer
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+        }
+
+        // Ajouter animations CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes scaleIn {
+                from { transform: scale(0); }
+                to { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function displayError(msg) {
+            console.error('❌ ERREUR:', msg);
+
+            const popup = document.createElement('div');
+            popup.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+
+            popup.innerHTML = `
+                <div style="
+                    background: white;
+                    border-radius: 20px;
+                    padding: 50px;
+                    text-align: center;
+                    max-width: 500px;
+                ">
+                    <div style="
+                        width: 120px;
+                        height: 120px;
+                        background: linear-gradient(135deg, #ef4444, #dc2626);
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0 auto 30px;
+                    ">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    
+                    <h2 style="font-size: 2rem; color: #dc2626; margin-bottom: 15px; font-weight: 800;">Erreur</h2>
+                    <p style="font-size: 1.1rem; color: #6b7280; margin-bottom: 30px;">${escapeHtml(msg)}</p>
+                    
+                    <button onclick="location.reload()" style="
+                        background: linear-gradient(135deg, #ef4444, #dc2626);
+                        color: white;
+                        border: none;
+                        padding: 14px 40px;
+                        border-radius: 10px;
+                        font-size: 1.1rem;
+                        font-weight: 700;
+                        cursor: pointer;
+                    ">Réessayer</button>
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+        }
+    </script>
+</body>
+
+</html>
